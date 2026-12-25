@@ -1,0 +1,1497 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vocabulary Mastery Quiz — Modules 1–3</title>
+  <!-- Load Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Load Inter Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              200: '#c7d2fe',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+              800: '#3730a3',
+              900: '#312e81',
+            },
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background: linear-gradient(135deg, #f8fafc 0%, #eef2ff 50%, #f1f5f9 100%);
+      min-height: 100vh;
+    }
+
+    @keyframes fadeSlideIn {
+      from {
+        opacity: 0;
+        transform: translateY(14px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes shakeX {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-6px); }
+      40% { transform: translateX(6px); }
+      60% { transform: translateX(-4px); }
+      80% { transform: translateX(4px); }
+    }
+
+    @keyframes popScale {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.03); }
+      100% { transform: scale(1); }
+    }
+
+    .animate-fade-in {
+      animation: fadeSlideIn 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    .animate-shake {
+      animation: shakeX 0.38s ease-in-out;
+    }
+
+    .animate-pop {
+      animation: popScale 0.28s ease-in-out;
+    }
+
+    .option-btn {
+      transition: all 0.16s ease;
+    }
+
+    .option-btn:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px -6px rgba(79, 70, 229, 0.22);
+    }
+
+    .option-btn:active:not(:disabled) {
+      transform: translateY(0);
+    }
+
+    /* Blank styling in sentences */
+    .sentence-blank {
+      display: inline-block;
+      min-width: 110px;
+      padding: 0 10px;
+      margin: 0 4px;
+      border-bottom: 3px solid #4f46e5;
+      color: #4f46e5;
+      font-weight: 700;
+      text-align: center;
+      background: #eef2ff;
+      border-radius: 6px 6px 2px 2px;
+      transition: all 0.25s ease;
+    }
+
+    .sentence-blank.filled-correct {
+      border-bottom-color: #16a34a;
+      color: #15803d;
+      background: #dcfce7;
+    }
+
+    .sentence-blank.filled-wrong {
+      border-bottom-color: #dc2626;
+      color: #b91c1c;
+      background: #fee2e2;
+    }
+
+    /* Print styles for report */
+    @media print {
+      body {
+        background: #ffffff !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .print-card {
+        box-shadow: none !important;
+        border: 1px solid #cbd5e1 !important;
+      }
+    }
+  </style>
+</head>
+<body class="text-slate-900 antialiased selection:bg-brand-100 selection:text-brand-900">
+  <!-- App Shell -->
+  <div id="app" class="min-h-screen flex flex-col">
+    <!-- Top Header / Live Stats Bar (hidden on welcome screen) -->
+    <header
+      id="topHeader"
+      class="hidden sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-slate-200/80 shadow-sm no-print"
+    >
+      <div class="max-w-5xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+        <!-- Left: Brand + Level Badge -->
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-9 h-9 rounded-xl bg-brand-600 text-white flex items-center justify-center font-extrabold text-sm shadow-sm shrink-0">
+            VM
+          </div>
+          <div class="min-w-0">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span
+                id="headerLevelBadge"
+                class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-brand-100 text-brand-800"
+              >
+                Level 1
+              </span>
+              <span id="headerStudentName" class="text-xs font-medium text-slate-500 truncate max-w-[140px]"></span>
+            </div>
+            <p id="headerLevelSubtitle" class="text-xs text-slate-500 font-medium hidden sm:block">
+              Full Memorization • Spaced Repetition
+            </p>
+          </div>
+        </div>
+
+        <!-- Center/Right: Live Stats -->
+        <div class="flex items-center gap-2 sm:gap-3 flex-wrap">
+          <div class="flex items-center gap-1.5 bg-slate-100 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold text-slate-700" title="Current Score">
+            <span>⭐</span>
+            <span id="statScore">0</span>
+          </div>
+          <div class="flex items-center gap-1.5 bg-amber-50 border border-amber-200/70 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold text-amber-800" title="Current Streak">
+            <span>🔥</span>
+            <span id="statStreak">0</span>
+          </div>
+          <div class="flex items-center gap-1.5 bg-brand-50 border border-brand-200/70 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold text-brand-800" title="Questions Remaining in Queue">
+            <span>📚</span>
+            <span id="statRemaining">40</span>
+          </div>
+          <div class="hidden md:flex items-center gap-1.5 bg-emerald-50 border border-emerald-200/70 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold text-emerald-800" title="First-Try Accuracy">
+            <span>🎯</span>
+            <span id="statAccuracy">100%</span>
+          </div>
+
+          <!-- Weakness Tracker Toggle -->
+          <button
+            id="btnToggleWeakness"
+            onclick="toggleWeaknessDrawer()"
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 transition cursor-pointer"
+            title="View live Weakness Tracker"
+          >
+            <span>⚠️</span>
+            <span class="hidden sm:inline">Weakness</span>
+            <span id="weaknessBadgeCount" class="bg-rose-600 text-white text-[11px] font-bold px-1.5 py-0.5 rounded-full">0</span>
+          </button>
+
+          <!-- Audio Mute Toggle -->
+          <button
+            id="btnMuteToggle"
+            onclick="toggleMute()"
+            class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition cursor-pointer"
+            title="Toggle sound effects"
+            aria-label="Toggle sound effects"
+          >
+            <span id="muteIcon">🔊</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Thin Level Progress Bar -->
+      <div class="w-full h-1.5 bg-slate-100 overflow-hidden">
+        <div
+          id="topProgressBar"
+          class="h-full bg-gradient-to-r from-brand-600 to-indigo-400 transition-all duration-500 ease-out"
+          style="width: 0%"
+        ></div>
+      </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="flex-1 flex flex-col items-center justify-center p-4 sm:p-6 md:p-8">
+      <!-- ==================== SCREEN 1: WELCOME ==================== -->
+      <section
+        id="screenWelcome"
+        class="w-full max-w-3xl bg-white rounded-3xl shadow-xl shadow-slate-200/70 border border-slate-200/80 overflow-hidden animate-fade-in"
+      >
+        <div class="bg-gradient-to-br from-brand-700 via-brand-600 to-indigo-700 px-6 sm:px-10 py-8 sm:py-10 text-white">
+          <div class="inline-flex items-center gap-2 bg-white/15 backdrop-blur-sm px-3 py-1 rounded-full text-xs font-semibold tracking-wide uppercase mb-4">
+            <span>Modules 1–3</span>
+            <span>•</span>
+            <span>40 Vocabulary Questions</span>
+          </div>
+          <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight leading-tight">
+            Vocabulary Mastery Quiz
+          </h1>
+          <p class="mt-3 text-indigo-100 text-base sm:text-lg max-w-2xl leading-relaxed">
+            An interactive spaced-repetition trainer designed to make sure you truly memorize every word. Mistakes are automatically re-queued until you master them.
+          </p>
+        </div>
+
+        <div class="p-6 sm:p-10 space-y-6">
+          <!-- 3-Level Overview Cards -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
+            <div class="rounded-2xl border border-slate-200 bg-slate-50 p-4">
+              <div class="w-8 h-8 rounded-lg bg-brand-100 text-brand-700 font-extrabold text-sm flex items-center justify-center mb-2.5">
+                1
+              </div>
+              <h3 class="font-bold text-slate-900 text-sm">Full Memorization</h3>
+              <p class="text-xs text-slate-600 mt-1 leading-relaxed">
+                All 40 questions. Any mistake is re-queued 2–4 questions later until cleared.
+              </p>
+            </div>
+            <div class="rounded-2xl border border-slate-200 bg-slate-50 p-4">
+              <div class="w-8 h-8 rounded-lg bg-amber-100 text-amber-700 font-extrabold text-sm flex items-center justify-center mb-2.5">
+                2
+              </div>
+              <h3 class="font-bold text-slate-900 text-sm">Mistake Verification</h3>
+              <p class="text-xs text-slate-600 mt-1 leading-relaxed">
+                Re-tests every word you missed in Level 1 (or 8 bonus words if perfect).
+              </p>
+            </div>
+            <div class="rounded-2xl border border-slate-200 bg-slate-50 p-4">
+              <div class="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-700 font-extrabold text-sm flex items-center justify-center mb-2.5">
+                3
+              </div>
+              <h3 class="font-bold text-slate-900 text-sm">Final Boss Mix</h3>
+              <p class="text-xs text-slate-600 mt-1 leading-relaxed">
+                10 final questions: 5 mastered words + 5 repeatedly missed words. No hints!
+              </p>
+            </div>
+          </div>
+
+          <!-- Student Name Input + Controls -->
+          <div class="flex flex-col sm:flex-row gap-3 items-stretch sm:items-end pt-2">
+            <div class="flex-1">
+              <label for="studentNameInput" class="block text-sm font-semibold text-slate-700 mb-1.5">
+                Student Name <span class="text-slate-400 font-normal">(optional, shown on report)</span>
+              </label>
+              <input
+                id="studentNameInput"
+                type="text"
+                placeholder="e.g., Ahmad, Sara..."
+                maxlength="40"
+                class="w-full px-4 py-3.5 rounded-2xl border border-slate-300 text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500 text-base transition"
+              />
+            </div>
+            <button
+              onclick="startQuiz()"
+              class="px-8 py-3.5 rounded-2xl bg-brand-600 hover:bg-brand-700 active:scale-[0.98] text-white font-bold text-base shadow-lg shadow-brand-600/25 transition cursor-pointer shrink-0"
+            >
+              Start Level 1 →
+            </button>
+          </div>
+
+          <!-- Scoring & Shortcut Legend -->
+          <div class="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-slate-100 text-xs text-slate-500">
+            <div class="flex flex-wrap items-center gap-x-4 gap-y-1">
+              <span><strong class="text-slate-700">+10 pts</strong> First-try right</span>
+              <span><strong class="text-slate-700">+5 pts</strong> Retry right</span>
+              <span><strong class="text-slate-700">0 pts</strong> Wrong (re-queued)</span>
+            </div>
+            <div class="hidden sm:flex items-center gap-2">
+              <kbd class="px-2 py-0.5 rounded bg-slate-100 border border-slate-200 font-mono text-[11px] text-slate-600">A–D</kbd>
+              <span>or</span>
+              <kbd class="px-2 py-0.5 rounded bg-slate-100 border border-slate-200 font-mono text-[11px] text-slate-600">1–4</kbd>
+              <span>answer •</span>
+              <kbd class="px-2 py-0.5 rounded bg-slate-100 border border-slate-200 font-mono text-[11px] text-slate-600">Enter</kbd>
+              <span>next</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== SCREEN 2: ACTIVE QUIZ ==================== -->
+      <section
+        id="screenQuiz"
+        class="hidden w-full max-w-3xl space-y-4 animate-fade-in"
+      >
+        <!-- Quiz Card -->
+        <div
+          id="quizCard"
+          class="bg-white rounded-3xl shadow-xl shadow-slate-200/70 border border-slate-200/80 overflow-hidden"
+        >
+          <!-- Card Header Meta -->
+          <div class="px-5 sm:px-8 pt-5 sm:pt-7 pb-3 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span
+                id="qModuleBadge"
+                class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-700"
+              >
+                Module 1
+              </span>
+              <span
+                id="qNumberBadge"
+                class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-600"
+              >
+                Q#1
+              </span>
+              <span
+                id="qRetryBadge"
+                class="hidden inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800 border border-amber-300"
+              >
+                🔁 Retry Question
+              </span>
+            </div>
+            <div id="qQueueCounter" class="text-xs sm:text-sm font-semibold text-slate-500">
+              1 of 40 remaining
+            </div>
+          </div>
+
+          <!-- Sentence Display -->
+          <div class="px-5 sm:px-8 py-4 sm:py-6">
+            <h2
+              id="qSentence"
+              class="text-xl sm:text-2xl md:text-[26px] font-semibold text-slate-900 leading-relaxed tracking-tight"
+            >
+              <!-- Populated by JS -->
+            </h2>
+          </div>
+
+          <!-- Options Grid (Touch-friendly large targets) -->
+          <div id="optionsContainer" class="px-5 sm:px-8 pb-6 grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
+            <!-- Populated by JS -->
+          </div>
+
+          <!-- Feedback Banner -->
+          <div id="feedbackBanner" class="hidden mx-5 sm:mx-8 mb-5 sm:mb-6 rounded-2xl p-4 sm:p-5 border flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div class="flex items-start gap-3">
+              <div id="feedbackIcon" class="text-2xl shrink-0 mt-0.5">✅</div>
+              <div>
+                <h3 id="feedbackTitle" class="font-bold text-base">Correct!</h3>
+                <p id="feedbackMessage" class="text-sm mt-0.5"></p>
+              </div>
+            </div>
+            <button
+              id="btnNextQuestion"
+              onclick="nextQuestion()"
+              class="w-full sm:w-auto px-6 py-3 rounded-xl font-bold text-sm text-white shadow-md transition cursor-pointer shrink-0"
+            >
+              Next Question →
+            </button>
+          </div>
+        </div>
+
+        <!-- Subtle bottom helper line -->
+        <div class="flex items-center justify-between px-2 text-xs text-slate-500">
+          <button
+            onclick="openMidReport()"
+            class="font-semibold text-brand-600 hover:text-brand-800 hover:underline cursor-pointer"
+          >
+            View live progress & diagnostic report
+          </button>
+          <span class="hidden sm:inline">Keys: A–D / 1–4 to pick • Enter for next</span>
+        </div>
+      </section>
+
+      <!-- ==================== SCREEN 3: LEVEL TRANSITION ==================== -->
+      <section
+        id="screenLevelComplete"
+        class="hidden w-full max-w-2xl bg-white rounded-3xl shadow-xl shadow-slate-200/70 border border-slate-200/80 overflow-hidden animate-fade-in"
+      >
+        <div class="bg-gradient-to-br from-emerald-600 to-teal-700 px-6 sm:px-10 py-8 text-white text-center">
+          <div class="text-5xl mb-3" id="lvlCompleteEmoji">🎉</div>
+          <h2 id="lvlCompleteTitle" class="text-2xl sm:text-3xl font-extrabold">
+            Level 1 Complete!
+          </h2>
+          <p id="lvlCompleteSubtitle" class="text-emerald-100 mt-2 text-sm sm:text-base max-w-md mx-auto">
+            Every single question has been answered correctly. Ready to verify your retention?
+          </p>
+        </div>
+
+        <div class="p-6 sm:p-8 space-y-6">
+          <div class="grid grid-cols-3 gap-3 text-center">
+            <div class="rounded-2xl bg-slate-50 border border-slate-200 p-4">
+              <div id="lvlStatScore" class="text-2xl font-extrabold text-brand-700">0</div>
+              <div class="text-xs font-medium text-slate-500 mt-1">Total Score</div>
+            </div>
+            <div class="rounded-2xl bg-slate-50 border border-slate-200 p-4">
+              <div id="lvlStatAccuracy" class="text-2xl font-extrabold text-emerald-700">100%</div>
+              <div class="text-xs font-medium text-slate-500 mt-1">First-Try Acc.</div>
+            </div>
+            <div class="rounded-2xl bg-slate-50 border border-slate-200 p-4">
+              <div id="lvlStatMistakes" class="text-2xl font-extrabold text-rose-600">0</div>
+              <div class="text-xs font-medium text-slate-500 mt-1">Mistakes Made</div>
+            </div>
+          </div>
+
+          <div class="rounded-2xl bg-brand-50 border border-brand-200 p-4 sm:p-5">
+            <h3 id="nextLevelHeading" class="font-bold text-brand-900 text-base">
+              Up Next: Level 2 — Mistake Verification Check
+            </h3>
+            <p id="nextLevelDesc" class="text-sm text-brand-800 mt-1 leading-relaxed">
+              We'll re-test every word you missed in Level 1 to confirm it's locked into memory.
+            </p>
+          </div>
+
+          <div class="flex flex-col sm:flex-row gap-3 justify-center">
+            <button
+              onclick="openMidReport()"
+              class="px-6 py-3.5 rounded-2xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 font-bold text-sm transition cursor-pointer"
+            >
+              View Diagnostic Report
+            </button>
+            <button
+              id="btnStartNextLevel"
+              onclick="proceedToNextLevel()"
+              class="px-8 py-3.5 rounded-2xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-sm shadow-lg shadow-brand-600/25 transition cursor-pointer"
+            >
+              Start Level 2 →
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== SCREEN 4: FINAL REPORT ==================== -->
+      <section
+        id="screenReport"
+        class="hidden w-full max-w-4xl space-y-6 animate-fade-in"
+      >
+        <div class="bg-white rounded-3xl shadow-xl shadow-slate-200/70 border border-slate-200/80 overflow-hidden print-card">
+          <!-- Report Header -->
+          <div class="bg-gradient-to-br from-brand-800 via-brand-700 to-indigo-700 px-6 sm:px-10 py-8 text-white">
+            <div class="flex flex-wrap items-center justify-between gap-4">
+              <div>
+                <div class="text-xs font-bold uppercase tracking-wider text-indigo-200 mb-1">
+                  Performance & Study Diagnostic Report
+                </div>
+                <h2 id="reportMainTitle" class="text-2xl sm:text-3xl font-extrabold">
+                  Vocabulary Mastery Complete!
+                </h2>
+                <p id="reportStudentLine" class="text-indigo-100 text-sm mt-1">
+                  Modules 1–3 • 40 Questions
+                </p>
+              </div>
+              <div class="bg-white/15 backdrop-blur-sm border border-white/20 rounded-2xl px-5 py-3 text-center">
+                <div id="reportGrade" class="text-3xl font-extrabold leading-none">A</div>
+                <div class="text-[11px] font-semibold text-indigo-100 mt-1 uppercase">Mastery Grade</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="p-6 sm:p-10 space-y-8">
+            <!-- Key Metrics Grid -->
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
+              <div class="rounded-2xl bg-brand-50 border border-brand-200/80 p-4 text-center">
+                <div id="repScore" class="text-2xl sm:text-3xl font-extrabold text-brand-700">0</div>
+                <div class="text-xs font-semibold text-brand-800/80 mt-1">Final Score</div>
+              </div>
+              <div class="rounded-2xl bg-emerald-50 border border-emerald-200/80 p-4 text-center">
+                <div id="repAccuracy" class="text-2xl sm:text-3xl font-extrabold text-emerald-700">0%</div>
+                <div class="text-xs font-semibold text-emerald-800/80 mt-1">Overall Accuracy</div>
+              </div>
+              <div class="rounded-2xl bg-indigo-50 border border-indigo-200/80 p-4 text-center">
+                <div id="repFirstTry" class="text-2xl sm:text-3xl font-extrabold text-indigo-700">0/40</div>
+                <div class="text-xs font-semibold text-indigo-800/80 mt-1">First-Try Mastery</div>
+              </div>
+              <div class="rounded-2xl bg-rose-50 border border-rose-200/80 p-4 text-center">
+                <div id="repMistakes" class="text-2xl sm:text-3xl font-extrabold text-rose-700">0</div>
+                <div class="text-xs font-semibold text-rose-800/80 mt-1">Total Mistakes</div>
+              </div>
+            </div>
+
+            <!-- Level-by-Level Breakdown -->
+            <div>
+              <h3 class="text-base font-bold text-slate-900 mb-3">Level-by-Level Breakdown</h3>
+              <div id="repLevelBreakdown" class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <!-- Populated by JS -->
+              </div>
+            </div>
+
+            <!-- Words You Need to Work On (Weakness List) -->
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-3">
+                <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
+                  <span>⚠️ Words You Need to Work On</span>
+                  <span id="repWeakCountBadge" class="text-xs font-bold px-2 py-0.5 rounded-full bg-rose-100 text-rose-700">0</span>
+                </h3>
+              </div>
+              <div id="repWeakList" class="space-y-2.5">
+                <!-- Populated by JS -->
+              </div>
+            </div>
+
+            <!-- Mastered on First Try (Collapsible) -->
+            <div class="border border-slate-200 rounded-2xl overflow-hidden">
+              <button
+                onclick="toggleMasteredList()"
+                class="w-full px-5 py-4 bg-slate-50 hover:bg-slate-100 flex items-center justify-between text-left transition cursor-pointer"
+              >
+                <span class="font-bold text-slate-900 text-sm sm:text-base flex items-center gap-2">
+                  <span>✅ Mastered on First Try</span>
+                  <span id="repMasteredCountBadge" class="text-xs font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700">0</span>
+                </span>
+                <span id="masteredChevron" class="text-slate-500 text-sm font-bold">Show ▼</span>
+              </button>
+              <div id="repMasteredList" class="hidden p-5 flex flex-wrap gap-2 bg-white border-t border-slate-200">
+                <!-- Populated by JS -->
+              </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="flex flex-wrap gap-3 pt-2 no-print">
+              <button
+                id="btnBackToQuiz"
+                onclick="returnFromMidReport()"
+                class="hidden px-6 py-3.5 rounded-2xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-sm shadow-md transition cursor-pointer"
+              >
+                ← Back to Quiz
+              </button>
+              <button
+                id="btnPracticeWeak"
+                onclick="practiceWeakWordsOnly()"
+                class="px-6 py-3.5 rounded-2xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-sm shadow-md shadow-rose-600/20 transition cursor-pointer"
+              >
+                Practice Weak Words Only
+              </button>
+              <button
+                onclick="restartFullQuiz()"
+                class="px-6 py-3.5 rounded-2xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-sm shadow-md shadow-brand-600/20 transition cursor-pointer"
+              >
+                Restart Full Quiz
+              </button>
+              <button
+                onclick="copyReportText()"
+                class="px-5 py-3.5 rounded-2xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 font-bold text-sm transition cursor-pointer"
+              >
+                📋 Copy Report
+              </button>
+              <button
+                onclick="window.print()"
+                class="px-5 py-3.5 rounded-2xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 font-bold text-sm transition cursor-pointer"
+              >
+                🖨️ Print Report
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Live Weakness Tracker Drawer (Slide-over) -->
+    <div
+      id="weaknessDrawerOverlay"
+      onclick="toggleWeaknessDrawer(false)"
+      class="hidden fixed inset-0 bg-slate-900/40 backdrop-blur-[2px] z-40 no-print"
+    ></div>
+    <aside
+      id="weaknessDrawer"
+      class="fixed top-0 right-0 h-full w-full max-w-md bg-white shadow-2xl z-50 transform translate-x-full transition-transform duration-300 ease-out flex flex-col no-print"
+      aria-label="Live Weakness Tracker"
+    >
+      <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50">
+        <div>
+          <h3 class="font-extrabold text-slate-900 text-base">Live Weakness Tracker</h3>
+          <p class="text-xs text-slate-500">Words you missed so far, ranked by mistakes</p>
+        </div>
+        <button
+          onclick="toggleWeaknessDrawer(false)"
+          class="w-9 h-9 rounded-xl bg-white border border-slate-200 hover:bg-slate-100 text-slate-600 font-bold flex items-center justify-center cursor-pointer"
+          aria-label="Close drawer"
+        >
+          ✕
+        </button>
+      </div>
+      <div id="weaknessDrawerContent" class="flex-1 overflow-y-auto p-5 space-y-3">
+        <!-- Populated by JS -->
+      </div>
+    </aside>
+
+    <!-- Toast Notification -->
+    <div
+      id="toast"
+      class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-2xl bg-slate-900 text-white text-sm font-semibold shadow-xl no-print"
+    >
+      Copied to clipboard!
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. EXACT QUESTION BANK (Modules 1-3, 40 Questions; #20 skipped per PDF)
+    // =========================================================================
+    const QUESTION_BANK = [
+      // Module 1 (12 questions)
+      { id: 1, module: 1, sentence: "The teacher began to _______ the students for their excellent work.", options: { A: "employ", B: "praise", C: "exist", D: "obtain" }, correct: "B", answerWord: "praise" },
+      { id: 2, module: 1, sentence: "An act of _______ caused the window to be broken.", options: { A: "struggle", B: "disease", C: "insurance", D: "violence" }, correct: "D", answerWord: "violence" },
+      { id: 3, module: 1, sentence: "The artist had to _______ a hammer to open his paint cans.", options: { A: "praise", B: "predict", C: "employ", D: "allow" }, correct: "C", answerWord: "employ" },
+      { id: 4, module: 1, sentence: "She was wearing a splendid _______.", options: { A: "outfit", B: "manager", C: "income", D: "outline" }, correct: "A", answerWord: "outfit" },
+      { id: 5, module: 1, sentence: "His _______ against cancer lasted for two years.", options: { A: "benefit", B: "struggle", C: "peace", D: "priority" }, correct: "B", answerWord: "struggle" },
+      { id: 6, module: 1, sentence: "This party was done for the _______ of the poor.", options: { A: "violence", B: "disease", C: "degradation", D: "benefit" }, correct: "D", answerWord: "benefit" },
+      { id: 7, module: 1, sentence: "A lift was put to meet the disabled _______.", options: { A: "pills", B: "struggle", C: "needs", D: "awareness" }, correct: "C", answerWord: "needs" },
+      { id: 8, module: 1, sentence: "Some people in Africa do not _______ to safe drinking water.", options: { A: "have access", B: "employ", C: "exist", D: "obtain" }, correct: "A", answerWord: "have access" },
+      { id: 9, module: 1, sentence: "She had a problem in the bank, so she asked to meet the _______.", options: { A: "outfit", B: "manager", C: "genius", D: "outline" }, correct: "B", answerWord: "manager" },
+      { id: 10, module: 1, sentence: "He has no money; he has been _______ for months.", options: { A: "astonished", B: "obvious", C: "similar", D: "unemployed" }, correct: "D", answerWord: "unemployed" },
+      { id: 11, module: 1, sentence: "Life doesn't _______ on Mars.", options: { A: "breathe", B: "allow", C: "exist", D: "collaborate" }, correct: "C", answerWord: "exist" },
+      { id: 12, module: 1, sentence: "I was _______ when my nine-month-old brother could walk.", options: { A: "astonished", B: "unemployed", C: "normal", D: "renewable" }, correct: "A", answerWord: "astonished" },
+
+      // Module 2 (22 questions; #20 skipped)
+      { id: 13, module: 2, sentence: "It is difficult to _______ what the long-term effects of the accident will be.", options: { A: "replaces", B: "predict", C: "obtain", D: "collaborate" }, correct: "B", answerWord: "predict" },
+      { id: 14, module: 2, sentence: "The weather _______ towards the evening.", options: { A: "fined", B: "assumed", C: "unemployed", D: "improved" }, correct: "D", answerWord: "improved" },
+      { id: 15, module: 2, sentence: "His father suffers from a heart _______.", options: { A: "insurance", B: "income", C: "disease", D: "priority" }, correct: "C", answerWord: "disease" },
+      { id: 16, module: 2, sentence: "The _______ way of reducing pollution is to use cars less.", options: { A: "obvious", B: "similar", C: "sustainable", D: "astonished" }, correct: "A", answerWord: "obvious" },
+      { id: 17, module: 2, sentence: "She felt at _______ when she arrived.", options: { A: "violence", B: "peace", C: "struggle", D: "degradation" }, correct: "B", answerWord: "peace" },
+      { id: 18, module: 2, sentence: "The new software package _______ the old one.", options: { A: "praise", B: "predict", C: "establish", D: "replaces" }, correct: "D", answerWord: "replaces" },
+      { id: 19, module: 2, sentence: "Do you have _______ on your house and its contents?", options: { A: "disease", B: "income", C: "insurance", D: "awareness" }, correct: "C", answerWord: "insurance" },
+      { id: 21, module: 2, sentence: "He was _______ for parking on the wrong side of the street.", options: { A: "fined", B: "improved", C: "assumed", D: "unemployed" }, correct: "A", answerWord: "fined" },
+      { id: 22, module: 2, sentence: "They are working together to _______ the whole society.", options: { A: "violence", B: "benefit", C: "disease", D: "degradation" }, correct: "B", answerWord: "benefit" },
+      { id: 23, module: 2, sentence: "My parents wouldn't _______ me to go abroad.", options: { A: "employ", B: "exist", C: "breathe", D: "allow" }, correct: "D", answerWord: "allow" },
+      { id: 24, module: 2, sentence: "She took on extra work to increase her _______.", options: { A: "outfit", B: "benefit", C: "income", D: "outline" }, correct: "C", answerWord: "income" },
+      { id: 25, module: 2, sentence: "It is _______ to feel nervous before an exam.", options: { A: "normal", B: "obvious", C: "similar", D: "renewable" }, correct: "A", answerWord: "normal" },
+      { id: 26, module: 2, sentence: "Property in Homs is _______ than property in Damascus.", options: { A: "manager", B: "cheaper", C: "insurance", D: "awareness" }, correct: "B", answerWord: "cheaper" },
+      { id: 27, module: 2, sentence: "Doctors gave Hani oxygen to help him _______.", options: { A: "exist", B: "allow", C: "collaborate", D: "breathe" }, correct: "D", answerWord: "breathe" },
+      { id: 28, module: 2, sentence: "You will need to _______ permission from the teacher if you want to leave the class.", options: { A: "praise", B: "predict", C: "obtain", D: "establish" }, correct: "C", answerWord: "obtain" },
+      { id: 29, module: 2, sentence: "He has to take _______ to control his blood pressure.", options: { A: "pills", B: "needs", C: "outfit", D: "outline" }, correct: "A", answerWord: "pills" },
+      { id: 30, module: 2, sentence: "Our goal is to _______ a new research centre in our city.", options: { A: "employ", B: "establish", C: "replaces", D: "obtain" }, correct: "B", answerWord: "establish" },
+      { id: 31, module: 2, sentence: "I didn't see your bike, so I _______ you had gone out.", options: { A: "improved", B: "fined", C: "astonished", D: "assumed" }, correct: "D", answerWord: "assumed" },
+      { id: 32, module: 2, sentence: "The two cars are very _______ in size and design.", options: { A: "obvious", B: "normal", C: "similar", D: "sustainable" }, correct: "C", answerWord: "similar" },
+      { id: 33, module: 2, sentence: "John lived a life of _______ after he lost his fortune.", options: { A: "degradation", B: "benefit", C: "peace", D: "awareness" }, correct: "A", answerWord: "degradation" },
+      { id: 34, module: 2, sentence: "Solar power is a _______ energy.", options: { A: "unemployed", B: "renewable", C: "obvious", D: "normal" }, correct: "B", answerWord: "renewable" },
+      { id: 35, module: 2, sentence: "Cycling is a totally _______ form of transport.", options: { A: "astonished", B: "similar", C: "renewable", D: "sustainable" }, correct: "D", answerWord: "sustainable" },
+
+      // Module 3 (6 questions)
+      { id: 36, module: 3, sentence: "Health officials have tried to raise _______.", options: { A: "violence", B: "insurance", C: "awareness", D: "priority" }, correct: "C", answerWord: "awareness" },
+      { id: 37, module: 3, sentence: "My parents wouldn't _______ me to go to the party.", options: { A: "allow", B: "employ", C: "exist", D: "breathe" }, correct: "A", answerWord: "allow" },
+      { id: 38, module: 3, sentence: "The club's _______ is to win the league.", options: { A: "struggle", B: "priority", C: "income", D: "outline" }, correct: "B", answerWord: "priority" },
+      { id: 39, module: 3, sentence: "Always write an _______ for your essays.", options: { A: "outfit", B: "manager", C: "genius", D: "outline" }, correct: "D", answerWord: "outline" },
+      { id: 40, module: 3, sentence: "Elephants _______ to look after their young.", options: { A: "exist", B: "breathe", C: "collaborate", D: "allow" }, correct: "C", answerWord: "collaborate" },
+      { id: 41, module: 3, sentence: "My father was a _______ at storytelling.", options: { A: "genius", B: "manager", C: "outfit", D: "priority" }, correct: "A", answerWord: "genius" },
+    ];
+
+    // =========================================================================
+    // 2. SOUND ENGINE (Web Audio API - No external files)
+    // =========================================================================
+    let audioCtx = null;
+    let isMuted = false;
+
+    function getAudioCtx() {
+      if (!audioCtx) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (AudioContext) audioCtx = new AudioContext();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+      return audioCtx;
+    }
+
+    function playSound(type) {
+      if (isMuted) return;
+      try {
+        const ctx = getAudioCtx();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+
+        if (type === 'correct') {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(523.25, now); // C5
+          osc.frequency.exponentialRampToValueAtTime(659.25, now + 0.08); // E5
+          osc.frequency.exponentialRampToValueAtTime(783.99, now + 0.16); // G5
+          gain.gain.setValueAtTime(0.14, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.32);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.34);
+        } else if (type === 'wrong') {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(220, now);
+          osc.frequency.linearRampToValueAtTime(165, now + 0.18);
+          gain.gain.setValueAtTime(0.18, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.26);
+        } else if (type === 'levelup') {
+          const notes = [523.25, 659.25, 783.99, 1046.5];
+          notes.forEach((freq, i) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, now + i * 0.1);
+            gain.gain.setValueAtTime(0.12, now + i * 0.1);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.1 + 0.35);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now + i * 0.1);
+            osc.stop(now + i * 0.1 + 0.36);
+          });
+        }
+      } catch (err) {
+        // Ignore audio errors silently
+      }
+    }
+
+    function toggleMute() {
+      isMuted = !isMuted;
+      document.getElementById('muteIcon').textContent = isMuted ? '🔇' : '🔊';
+    }
+
+    // =========================================================================
+    // 3. STATE MANAGEMENT
+    // =========================================================================
+    let state = {};
+
+    function initFreshState(studentName = '') {
+      const qStats = {};
+      QUESTION_BANK.forEach((q) => {
+        qStats[q.id] = {
+          id: q.id,
+          mistakes: 0,
+          l1Mistakes: 0,
+          attempts: 0,
+          firstTryRight: null, // true/false once answered first time in L1
+          masteredInCurrentLevel: false,
+        };
+      });
+
+      state = {
+        studentName: studentName.trim(),
+        currentLevel: 1, // 1, 2, 3, or 'practice'
+        score: 0,
+        streak: 0,
+        maxStreak: 0,
+        totalAttempts: 0,
+        totalCorrect: 0,
+        totalMistakes: 0,
+        queue: [], // Array of question IDs remaining
+        levelInitialCount: 40,
+        currentQuestionId: null,
+        answeredCurrent: false,
+        previousScreenBeforeReport: null,
+        qStats,
+        levelStats: {
+          1: { attempts: 0, correct: 0, mistakes: 0, initialCount: 40 },
+          2: { attempts: 0, correct: 0, mistakes: 0, initialCount: 0 },
+          3: { attempts: 0, correct: 0, mistakes: 0, initialCount: 10 },
+        },
+      };
+    }
+
+    // Utility: Fisher-Yates shuffle
+    function shuffle(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function getQuestionById(id) {
+      return QUESTION_BANK.find((q) => q.id === id);
+    }
+
+    // =========================================================================
+    // 4. SCREEN NAVIGATION
+    // =========================================================================
+    function showScreen(screenId) {
+      ['screenWelcome', 'screenQuiz', 'screenLevelComplete', 'screenReport'].forEach((id) => {
+        document.getElementById(id).classList.add('hidden');
+      });
+      document.getElementById(screenId).classList.remove('hidden');
+
+      const header = document.getElementById('topHeader');
+      if (screenId === 'screenWelcome') {
+        header.classList.add('hidden');
+      } else {
+        header.classList.remove('hidden');
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // =========================================================================
+    // 5. QUIZ FLOW (Levels 1, 2, 3, and Practice Weak)
+    // =========================================================================
+    function startQuiz() {
+      const nameInput = document.getElementById('studentNameInput').value;
+      initFreshState(nameInput);
+      // Level 1: All 40 questions (ordered cleanly by module & PDF order)
+      state.currentLevel = 1;
+      state.queue = QUESTION_BANK.map((q) => q.id);
+      state.levelInitialCount = state.queue.length;
+      state.levelStats[1].initialCount = state.queue.length;
+
+      updateHeader();
+      showScreen('screenQuiz');
+      loadNextQuestion();
+    }
+
+    function startLevel2() {
+      state.currentLevel = 2;
+      // Pull all questions missed at least once in Level 1
+      let missedIds = QUESTION_BANK
+        .filter((q) => state.qStats[q.id].l1Mistakes > 0)
+        .map((q) => q.id);
+
+      // Bonus round if student got 40/40 perfect on Level 1
+      if (missedIds.length === 0) {
+        missedIds = shuffle(QUESTION_BANK.map((q) => q.id)).slice(0, 8);
+      }
+
+      state.queue = shuffle(missedIds);
+      state.levelInitialCount = state.queue.length;
+      state.levelStats[2].initialCount = state.queue.length;
+
+      updateHeader();
+      showScreen('screenQuiz');
+      loadNextQuestion();
+    }
+
+    function startLevel3() {
+      state.currentLevel = 3;
+      const firstTryRightIds = QUESTION_BANK
+        .filter((q) => state.qStats[q.id].firstTryRight === true)
+        .map((q) => q.id);
+
+      const missedSorted = QUESTION_BANK
+        .filter((q) => state.qStats[q.id].mistakes > 0)
+        .sort((a, b) => state.qStats[b.id].mistakes - state.qStats[a.id].mistakes)
+        .map((q) => q.id);
+
+      // 5 repeatedly missed (or fill with remaining questions so total = 10)
+      const pickMissed = missedSorted.slice(0, 5);
+      // 5 random first-try right
+      const availableRight = shuffle(firstTryRightIds.filter((id) => !pickMissed.includes(id)));
+      const pickRight = availableRight.slice(0, 5);
+
+      let combined = [...pickMissed, ...pickRight];
+      if (combined.length < 10) {
+        const remaining = shuffle(
+          QUESTION_BANK.map((q) => q.id).filter((id) => !combined.includes(id))
+        );
+        combined = [...combined, ...remaining.slice(0, 10 - combined.length)];
+      }
+
+      state.queue = shuffle(combined.slice(0, 10));
+      state.levelInitialCount = 10;
+      state.levelStats[3].initialCount = 10;
+
+      updateHeader();
+      showScreen('screenQuiz');
+      loadNextQuestion();
+    }
+
+    function practiceWeakWordsOnly() {
+      const weakIds = QUESTION_BANK
+        .filter((q) => state.qStats[q.id].mistakes > 0)
+        .sort((a, b) => state.qStats[b.id].mistakes - state.qStats[a.id].mistakes)
+        .map((q) => q.id);
+
+      if (weakIds.length === 0) {
+        showToast('No weak words! Starting a quick 10-word review.');
+        state.queue = shuffle(QUESTION_BANK.map((q) => q.id)).slice(0, 10);
+      } else {
+        state.queue = shuffle(weakIds);
+      }
+
+      state.currentLevel = 'practice';
+      state.levelInitialCount = state.queue.length;
+      updateHeader();
+      showScreen('screenQuiz');
+      loadNextQuestion();
+    }
+
+    function restartFullQuiz() {
+      initFreshState(state.studentName);
+      state.currentLevel = 1;
+      state.queue = QUESTION_BANK.map((q) => q.id);
+      state.levelInitialCount = state.queue.length;
+      state.levelStats[1].initialCount = state.queue.length;
+      updateHeader();
+      showScreen('screenQuiz');
+      loadNextQuestion();
+    }
+
+    function loadNextQuestion() {
+      if (state.queue.length === 0) {
+        handleLevelComplete();
+        return;
+      }
+
+      state.currentQuestionId = state.queue[0];
+      state.answeredCurrent = false;
+
+      const q = getQuestionById(state.currentQuestionId);
+      const st = state.qStats[q.id];
+
+      // Badges
+      document.getElementById('qModuleBadge').textContent = `Module ${q.module}`;
+      document.getElementById('qNumberBadge').textContent = `Q#${q.id}`;
+
+      const retryBadge = document.getElementById('qRetryBadge');
+      if (st.mistakes > 0 && state.currentLevel !== 3) {
+        retryBadge.classList.remove('hidden');
+        retryBadge.textContent = `🔁 Retry Question • Missed ${st.mistakes}×`;
+      } else {
+        retryBadge.classList.add('hidden');
+      }
+
+      document.getElementById('qQueueCounter').textContent =
+        `${state.queue.length} remaining`;
+
+      // Render sentence with blank
+      const sentenceHtml = q.sentence.replace(
+        '_______',
+        `<span id="sentenceBlank" class="sentence-blank">_______</span>`
+      );
+      document.getElementById('qSentence').innerHTML = sentenceHtml;
+
+      // Render options
+      const container = document.getElementById('optionsContainer');
+      container.innerHTML = '';
+      ['A', 'B', 'C', 'D'].forEach((letter) => {
+        const btn = document.createElement('button');
+        btn.id = `opt-${letter}`;
+        btn.type = 'button';
+        btn.onclick = () => selectOption(letter);
+        btn.className =
+          'option-btn w-full flex items-center gap-3.5 px-4 sm:px-5 py-4 rounded-2xl border-2 border-slate-200 bg-white hover:border-brand-400 hover:bg-brand-50/40 text-left cursor-pointer';
+        btn.innerHTML = `
+          <span class="opt-key w-9 h-9 rounded-xl bg-slate-100 text-slate-700 font-extrabold text-sm flex items-center justify-center shrink-0 border border-slate-200">
+            ${letter}
+          </span>
+          <span class="text-base sm:text-lg font-semibold text-slate-800">${q.options[letter]}</span>
+        `;
+        container.appendChild(btn);
+      });
+
+      // Hide feedback
+      document.getElementById('feedbackBanner').classList.add('hidden');
+
+      // Card entrance animation
+      const card = document.getElementById('quizCard');
+      card.classList.remove('animate-fade-in');
+      void card.offsetWidth;
+      card.classList.add('animate-fade-in');
+
+      updateHeader();
+    }
+
+    function selectOption(chosenLetter) {
+      if (state.answeredCurrent) return;
+      state.answeredCurrent = true;
+
+      const q = getQuestionById(state.currentQuestionId);
+      const st = state.qStats[q.id];
+      const isCorrect = chosenLetter === q.correct;
+
+      // Remove current question from front of queue
+      state.queue.shift();
+
+      // Update attempts
+      st.attempts += 1;
+      state.totalAttempts += 1;
+      if (state.levelStats[state.currentLevel]) {
+        state.levelStats[state.currentLevel].attempts += 1;
+      }
+
+      if (state.currentLevel === 1 && st.firstTryRight === null) {
+        st.firstTryRight = isCorrect;
+      }
+
+      // Disable all buttons
+      ['A', 'B', 'C', 'D'].forEach((letter) => {
+        const btn = document.getElementById(`opt-${letter}`);
+        if (btn) btn.disabled = true;
+      });
+
+      const blankEl = document.getElementById('sentenceBlank');
+      const feedbackBanner = document.getElementById('feedbackBanner');
+      const feedbackIcon = document.getElementById('feedbackIcon');
+      const feedbackTitle = document.getElementById('feedbackTitle');
+      const feedbackMessage = document.getElementById('feedbackMessage');
+      const btnNext = document.getElementById('btnNextQuestion');
+      const chosenBtn = document.getElementById(`opt-${chosenLetter}`);
+      const correctBtn = document.getElementById(`opt-${q.correct}`);
+
+      if (isCorrect) {
+        playSound('correct');
+        const isFirstTryHere = st.mistakes === 0;
+        const pts = isFirstTryHere ? 10 : 5;
+        state.score += pts;
+        state.streak += 1;
+        state.maxStreak = Math.max(state.maxStreak, state.streak);
+        state.totalCorrect += 1;
+        if (state.levelStats[state.currentLevel]) {
+          state.levelStats[state.currentLevel].correct += 1;
+        }
+
+        // Highlight green
+        correctBtn.className =
+          'w-full flex items-center gap-3.5 px-4 sm:px-5 py-4 rounded-2xl border-2 border-emerald-500 bg-emerald-50 text-left animate-pop';
+        correctBtn.querySelector('.opt-key').className =
+          'opt-key w-9 h-9 rounded-xl bg-emerald-600 text-white font-extrabold text-sm flex items-center justify-center shrink-0';
+
+        blankEl.textContent = q.answerWord;
+        blankEl.classList.add('filled-correct');
+
+        feedbackBanner.className =
+          'mx-5 sm:mx-8 mb-5 sm:mb-6 rounded-2xl p-4 sm:p-5 border border-emerald-200 bg-emerald-50 text-emerald-900 flex flex-col sm:flex-row sm:items-center justify-between gap-4';
+        feedbackIcon.textContent = '✅';
+        feedbackTitle.textContent = `Correct! (+${pts} pts)`;
+        feedbackMessage.textContent = isFirstTryHere
+          ? `Great memory! "${q.answerWord}" is mastered.`
+          : `Nice recovery! You got "${q.answerWord}" right on the retry.`;
+        btnNext.className =
+          'w-full sm:w-auto px-6 py-3 rounded-xl font-bold text-sm text-white bg-emerald-600 hover:bg-emerald-700 shadow-md transition cursor-pointer shrink-0';
+      } else {
+        playSound('wrong');
+        st.mistakes += 1;
+        if (state.currentLevel === 1) st.l1Mistakes += 1;
+        state.totalMistakes += 1;
+        state.streak = 0;
+        if (state.levelStats[state.currentLevel]) {
+          state.levelStats[state.currentLevel].mistakes += 1;
+        }
+
+        // Re-queue 2 to 4 positions later (or at the end if fewer than 2 remain)
+        if (state.currentLevel === 1 || state.currentLevel === 2 || state.currentLevel === 'practice') {
+          if (state.queue.length < 2) {
+            state.queue.push(q.id);
+          } else {
+            const offset = Math.floor(Math.random() * 3) + 2; // 2, 3, or 4
+            const insertIdx = Math.min(offset, state.queue.length);
+            state.queue.splice(insertIdx, 0, q.id);
+          }
+        }
+
+        // Highlight wrong (red) and correct (green)
+        chosenBtn.className =
+          'w-full flex items-center gap-3.5 px-4 sm:px-5 py-4 rounded-2xl border-2 border-rose-500 bg-rose-50 text-left animate-shake';
+        chosenBtn.querySelector('.opt-key').className =
+          'opt-key w-9 h-9 rounded-xl bg-rose-600 text-white font-extrabold text-sm flex items-center justify-center shrink-0';
+
+        // In Level 3, still show the right word so they learn immediately
+        correctBtn.className =
+          'w-full flex items-center gap-3.5 px-4 sm:px-5 py-4 rounded-2xl border-2 border-emerald-500 bg-emerald-50 text-left';
+        correctBtn.querySelector('.opt-key').className =
+          'opt-key w-9 h-9 rounded-xl bg-emerald-600 text-white font-extrabold text-sm flex items-center justify-center shrink-0';
+
+        blankEl.textContent = q.answerWord;
+        blankEl.classList.add('filled-wrong');
+
+        const requeueNote =
+          state.currentLevel === 3
+            ? 'Recorded in your final weakness report.'
+            : 'This question will reappear in a few turns until you get it right!';
+
+        feedbackBanner.className =
+          'mx-5 sm:mx-8 mb-5 sm:mb-6 rounded-2xl p-4 sm:p-5 border border-rose-200 bg-rose-50 text-rose-900 flex flex-col sm:flex-row sm:items-center justify-between gap-4';
+        feedbackIcon.textContent = '❌';
+        feedbackTitle.textContent = `Not quite — Correct answer: "${q.answerWord}" (${q.correct})`;
+        feedbackMessage.textContent = requeueNote;
+        btnNext.className =
+          'w-full sm:w-auto px-6 py-3 rounded-xl font-bold text-sm text-white bg-rose-600 hover:bg-rose-700 shadow-md transition cursor-pointer shrink-0';
+      }
+
+      btnNext.textContent =
+        state.queue.length === 0 ? 'Finish Level →' : 'Next Question →';
+
+      feedbackBanner.classList.remove('hidden');
+      updateHeader();
+    }
+
+    function nextQuestion() {
+      if (!state.answeredCurrent) return;
+      loadNextQuestion();
+    }
+
+    function handleLevelComplete() {
+      playSound('levelup');
+
+      if (state.currentLevel === 1) {
+        const l1MissedCount = QUESTION_BANK.filter((q) => state.qStats[q.id].l1Mistakes > 0).length;
+        document.getElementById('lvlCompleteEmoji').textContent = '🎉';
+        document.getElementById('lvlCompleteTitle').textContent = 'Level 1 Complete!';
+        document.getElementById('lvlCompleteSubtitle').textContent =
+          'All 40 vocabulary questions cleared! Your spaced-repetition queue is empty.';
+        document.getElementById('lvlStatScore').textContent = state.score;
+        document.getElementById('lvlStatAccuracy').textContent = `${getFirstTryAccuracy()}%`;
+        document.getElementById('lvlStatMistakes').textContent = state.totalMistakes;
+        document.getElementById('nextLevelHeading').textContent =
+          'Up Next: Level 2 — Mistake Verification Check';
+        document.getElementById('nextLevelDesc').textContent =
+          l1MissedCount > 0
+            ? `You missed ${l1MissedCount} question${l1MissedCount === 1 ? '' : 's'} in Level 1. We will re-test them now to confirm true retention.`
+            : 'Perfect 40/40 on the first try! We prepared 8 bonus verification questions to challenge you.';
+        document.getElementById('btnStartNextLevel').textContent = 'Start Level 2 →';
+        showScreen('screenLevelComplete');
+      } else if (state.currentLevel === 2) {
+        document.getElementById('lvlCompleteEmoji').textContent = '🔥';
+        document.getElementById('lvlCompleteTitle').textContent = 'Level 2 Cleared!';
+        document.getElementById('lvlCompleteSubtitle').textContent =
+          'Verification passed! Time for the Final Boss Mix.';
+        document.getElementById('lvlStatScore').textContent = state.score;
+        document.getElementById('lvlStatAccuracy').textContent = `${getFirstTryAccuracy()}%`;
+        document.getElementById('lvlStatMistakes').textContent = state.totalMistakes;
+        document.getElementById('nextLevelHeading').textContent =
+          'Up Next: Level 3 — Final Boss Mix (10 Questions)';
+        document.getElementById('nextLevelDesc').textContent =
+          '5 words you answered right on the first try + 5 words you repeatedly missed, shuffled together with no hints.';
+        document.getElementById('btnStartNextLevel').textContent = 'Start Level 3 →';
+        showScreen('screenLevelComplete');
+      } else {
+        // Level 3 or Practice Weak complete -> Show Final Report
+        state.previousScreenBeforeReport = null;
+        renderReport(false);
+        showScreen('screenReport');
+      }
+    }
+
+    function proceedToNextLevel() {
+      if (state.currentLevel === 1) startLevel2();
+      else if (state.currentLevel === 2) startLevel3();
+      else renderReport(false);
+    }
+
+    // =========================================================================
+    // 6. STATS & HEADER UPDATES
+    // =========================================================================
+    function getFirstTryAccuracy() {
+      const answered = QUESTION_BANK.filter((q) => state.qStats[q.id].firstTryRight !== null);
+      if (answered.length === 0) return 100;
+      const right = answered.filter((q) => state.qStats[q.id].firstTryRight === true).length;
+      return Math.round((right / answered.length) * 100);
+    }
+
+    function getOverallAccuracy() {
+      if (state.totalAttempts === 0) return 100;
+      return Math.round((state.totalCorrect / state.totalAttempts) * 100);
+    }
+
+    function updateHeader() {
+      const lvlBadge = document.getElementById('headerLevelBadge');
+      const lvlSub = document.getElementById('headerLevelSubtitle');
+      const nameEl = document.getElementById('headerStudentName');
+
+      if (state.currentLevel === 1) {
+        lvlBadge.textContent = 'Level 1';
+        lvlSub.textContent = 'Full Memorization • Spaced Repetition';
+      } else if (state.currentLevel === 2) {
+        lvlBadge.textContent = 'Level 2';
+        lvlSub.textContent = 'Mistake Verification Check';
+      } else if (state.currentLevel === 3) {
+        lvlBadge.textContent = 'Level 3';
+        lvlSub.textContent = 'Final Boss Mix (10 Questions)';
+      } else {
+        lvlBadge.textContent = 'Practice';
+        lvlSub.textContent = 'Weak Words Review';
+      }
+
+      nameEl.textContent = state.studentName ? `• ${state.studentName}` : '';
+      document.getElementById('statScore').textContent = state.score;
+      document.getElementById('statStreak').textContent = state.streak;
+      document.getElementById('statRemaining').textContent = state.queue.length;
+      document.getElementById('statAccuracy').textContent = `${getFirstTryAccuracy()}%`;
+
+      const weakCount = QUESTION_BANK.filter((q) => state.qStats[q.id].mistakes > 0).length;
+      document.getElementById('weaknessBadgeCount').textContent = weakCount;
+
+      const total = Math.max(1, state.levelInitialCount);
+      const done = Math.max(0, total - state.queue.length);
+      const pct = Math.min(100, Math.round((done / total) * 100));
+      document.getElementById('topProgressBar').style.width = `${pct}%`;
+
+      // Update live drawer if open
+      renderWeaknessDrawer();
+    }
+
+    // =========================================================================
+    // 7. LIVE WEAKNESS DRAWER
+    // =========================================================================
+    function toggleWeaknessDrawer(forceState) {
+      const drawer = document.getElementById('weaknessDrawer');
+      const overlay = document.getElementById('weaknessDrawerOverlay');
+      const isOpen = !drawer.classList.contains('translate-x-full');
+      const shouldOpen = forceState !== undefined ? forceState : !isOpen;
+
+      if (shouldOpen) {
+        renderWeaknessDrawer();
+        overlay.classList.remove('hidden');
+        drawer.classList.remove('translate-x-full');
+      } else {
+        overlay.classList.add('hidden');
+        drawer.classList.add('translate-x-full');
+      }
+    }
+
+    function renderWeaknessDrawer() {
+      const container = document.getElementById('weaknessDrawerContent');
+      const weak = QUESTION_BANK
+        .filter((q) => state.qStats[q.id].mistakes > 0)
+        .sort((a, b) => state.qStats[b.id].mistakes - state.qStats[a.id].mistakes);
+
+      if (weak.length === 0) {
+        container.innerHTML = `
+          <div class="text-center py-12 text-slate-500">
+            <div class="text-4xl mb-2">🌟</div>
+            <p class="font-bold text-slate-700">No mistakes yet!</p>
+            <p class="text-xs mt-1">Words you miss will appear here so you can review them anytime.</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = weak
+        .map((q) => {
+          const st = state.qStats[q.id];
+          const filledSentence = q.sentence.replace(
+            '_______',
+            `<span class="font-bold text-rose-700 underline decoration-rose-400 decoration-2">${q.answerWord}</span>`
+          );
+          return `
+            <div class="rounded-2xl border border-rose-200/80 bg-rose-50/60 p-3.5">
+              <div class="flex items-center justify-between gap-2 mb-1.5">
+                <span class="text-xs font-extrabold text-rose-800 uppercase">
+                  Module ${q.module} • Q#${q.id}
+                </span>
+                <span class="text-[11px] font-bold bg-rose-600 text-white px-2 py-0.5 rounded-full">
+                  ${st.mistakes} mistake${st.mistakes === 1 ? '' : 's'}
+                </span>
+              </div>
+              <p class="text-sm text-slate-800 leading-snug">${filledSentence}</p>
+            </div>
+          `;
+        })
+        .join('');
+    }
+
+    // =========================================================================
+    // 8. DIAGNOSTIC & FINAL REPORT
+    // =========================================================================
+    function openMidReport() {
+      const currentVisible = ['screenQuiz', 'screenLevelComplete'].find(
+        (id) => !document.getElementById(id).classList.contains('hidden')
+      );
+      state.previousScreenBeforeReport = currentVisible || 'screenQuiz';
+      renderReport(true);
+      showScreen('screenReport');
+    }
+
+    function returnFromMidReport() {
+      if (state.previousScreenBeforeReport) {
+        showScreen(state.previousScreenBeforeReport);
+      } else {
+        showScreen('screenQuiz');
+      }
+    }
+
+    function renderReport(isMidReport) {
+      const btnBack = document.getElementById('btnBackToQuiz');
+      if (isMidReport) {
+        btnBack.classList.remove('hidden');
+        document.getElementById('reportMainTitle').textContent = 'Live Progress & Diagnostic Report';
+      } else {
+        btnBack.classList.add('hidden');
+        document.getElementById('reportMainTitle').textContent =
+          state.currentLevel === 'practice'
+            ? 'Weak Words Practice Complete!'
+            : 'Vocabulary Mastery Complete!';
+      }
+
+      document.getElementById('reportStudentLine').textContent = state.studentName
+        ? `Student: ${state.studentName} • Modules 1–3`
+        : 'Modules 1–3 • 40 Questions';
+
+      const acc = getOverallAccuracy();
+      const firstTryCount = QUESTION_BANK.filter((q) => state.qStats[q.id].firstTryRight === true).length;
+
+      let grade = 'A+';
+      if (acc < 60) grade = 'D';
+      else if (acc < 70) grade = 'C';
+      else if (acc < 80) grade = 'B';
+      else if (acc < 90) grade = 'A-';
+      else if (acc < 96) grade = 'A';
+
+      document.getElementById('reportGrade').textContent = grade;
+      document.getElementById('repScore').textContent = state.score;
+      document.getElementById('repAccuracy').textContent = `${acc}%`;
+      document.getElementById('repFirstTry').textContent = `${firstTryCount}/40`;
+      document.getElementById('repMistakes').textContent = state.totalMistakes;
+
+      // Level-by-level breakdown
+      const bdContainer = document.getElementById('repLevelBreakdown');
+      const labels = {
+        1: 'Level 1: Memorization',
+        2: 'Level 2: Verification',
+        3: 'Level 3: Final Boss',
+      };
+      bdContainer.innerHTML = [1, 2, 3]
+        .map((lvl) => {
+          const ls = state.levelStats[lvl];
+          const lvlAcc = ls.attempts > 0 ? Math.round((ls.correct / ls.attempts) * 100) : '—';
+          return `
+            <div class="rounded-2xl border border-slate-200 bg-slate-50 p-4">
+              <div class="text-xs font-bold text-slate-500 uppercase">${labels[lvl]}</div>
+              <div class="mt-2 flex items-baseline justify-between">
+                <span class="text-xl font-extrabold text-slate-900">${lvlAcc === '—' ? '—' : lvlAcc + '%'}</span>
+                <span class="text-xs font-semibold text-rose-600">${ls.mistakes} miss${ls.mistakes === 1 ? '' : 'es'}</span>
+              </div>
+              <div class="text-[11px] text-slate-500 mt-1">${ls.attempts} total attempt${ls.attempts === 1 ? '' : 's'}</div>
+            </div>
+          `;
+        })
+        .join('');
+
+      // Weakness List
+      const weak = QUESTION_BANK
+        .filter((q) => state.qStats[q.id].mistakes > 0)
+        .sort((a, b) => state.qStats[b.id].mistakes - state.qStats[a.id].mistakes);
+
+      document.getElementById('repWeakCountBadge').textContent = weak.length;
+      const weakListEl = document.getElementById('repWeakList');
+
+      if (weak.length === 0) {
+        weakListEl.innerHTML = `
+          <div class="rounded-2xl border border-emerald-200 bg-emerald-50 p-6 text-center">
+            <div class="text-3xl mb-1">🏆</div>
+            <p class="font-bold text-emerald-900">Flawless! No weak words found.</p>
+            <p class="text-sm text-emerald-700 mt-1">You memorized all 40 vocabulary items with zero mistakes.</p>
+          </div>
+        `;
+      } else {
+        weakListEl.innerHTML = weak
+          .map((q) => {
+            const st = state.qStats[q.id];
+            const highlighted = q.sentence.replace(
+              '_______',
+              `<strong class="bg-amber-200/80 text-slate-900 px-1.5 py-0.5 rounded">${q.answerWord}</strong>`
+            );
+            return `
+              <div class="rounded-2xl border border-slate-200 bg-white p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div class="space-y-1">
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <span class="text-xs font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-700">Module ${q.module} • Q#${q.id}</span>
+                    <span class="text-xs font-bold text-brand-700">${q.answerWord}</span>
+                  </div>
+                  <p class="text-sm text-slate-800 leading-relaxed">${highlighted}</p>
+                </div>
+                <span class="self-start sm:self-center shrink-0 text-xs font-bold px-3 py-1 rounded-full bg-rose-100 text-rose-700">
+                  Missed ${st.mistakes}×
+                </span>
+              </div>
+            `;
+          })
+          .join('');
+      }
+
+      // Mastered on First Try
+      const mastered = QUESTION_BANK.filter((q) => state.qStats[q.id].firstTryRight === true);
+      document.getElementById('repMasteredCountBadge').textContent = mastered.length;
+      document.getElementById('repMasteredList').innerHTML =
+        mastered.length === 0
+          ? '<span class="text-sm text-slate-500">None yet. Keep going!</span>'
+          : mastered
+              .map(
+                (q) =>
+                  `<span class="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200">✓ ${q.answerWord}</span>`
+              )
+              .join('');
+    }
+
+    function toggleMasteredList() {
+      const list = document.getElementById('repMasteredList');
+      const chev = document.getElementById('masteredChevron');
+      const isHidden = list.classList.contains('hidden');
+      list.classList.toggle('hidden');
+      chev.textContent = isHidden ? 'Hide ▲' : 'Show ▼';
+    }
+
+    function copyReportText() {
+      const weak = QUESTION_BANK
+        .filter((q) => state.qStats[q.id].mistakes > 0)
+        .sort((a, b) => state.qStats[b.id].mistakes - state.qStats[a.id].mistakes);
+
+      const firstTryCount = QUESTION_BANK.filter((q) => state.qStats[q.id].firstTryRight === true).length;
+
+      let text = `Vocabulary Mastery Quiz Report (Modules 1-3)\n`;
+      if (state.studentName) text += `Student: ${state.studentName}\n`;
+      text += `Score: ${state.score} | Accuracy: ${getOverallAccuracy()}% | First-Try Mastery: ${firstTryCount}/40 | Total Mistakes: ${state.totalMistakes}\n\n`;
+      text += `Words to Work On (${weak.length}):\n`;
+      if (weak.length === 0) {
+        text += `- None! Perfect mastery.\n`;
+      } else {
+        weak.forEach((q) => {
+          text += `- [M${q.module} Q#${q.id}] ${q.answerWord} (missed ${state.qStats[q.id].mistakes}x): ${q.sentence.replace('_______', q.answerWord)}\n`;
+        });
+      }
+
+      // Copy using execCommand for iframe compatibility
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+        showToast('Report copied to clipboard!');
+      } catch (e) {
+        showToast('Could not copy report.');
+      }
+      document.body.removeChild(textarea);
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        t.classList.add('hidden');
+      }, 2600);
+    }
+
+    // =========================================================================
+    // 9. KEYBOARD SHORTCUTS (A-D / 1-4 to pick, Enter/Space for Next)
+    // =========================================================================
+    document.addEventListener('keydown', (e) => {
+      const quizVisible = !document.getElementById('screenQuiz').classList.contains('hidden');
+      if (!quizVisible) return;
+
+      const key = e.key.toUpperCase();
+      if (!state.answeredCurrent) {
+        if (['A', 'B', 'C', 'D'].includes(key)) {
+          e.preventDefault();
+          selectOption(key);
+        } else if (key === '1') {
+          e.preventDefault();
+          selectOption('A');
+        } else if (key === '2') {
+          e.preventDefault();
+          selectOption('B');
+        } else if (key === '3') {
+          e.preventDefault();
+          selectOption('C');
+        } else if (key === '4') {
+          e.preventDefault();
+          selectOption('D');
+        }
+      } else {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          nextQuestion();
+        }
+      }
+    });
+  </script>
+</body>
+</html>
